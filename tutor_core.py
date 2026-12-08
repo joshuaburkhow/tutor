@@ -19,17 +19,18 @@ from claude_agent_sdk import (
     ResultMessage,
 )
 
-LANGUAGE = "Spanish"
-DATA = Path("data")
-DATA.mkdir(exist_ok=True)
+LANGUAGE = "Hiligaynon"
+DATA = Path("data") / LANGUAGE.lower()  # progress is kept per language
+DATA.mkdir(parents=True, exist_ok=True)
 
 
 # --- the conversational tutor: fast, no tools; we hand it the learner's state ---
 
 TUTOR_PROMPT = f"""You are a warm, patient {LANGUAGE} tutor having a relaxed, friendly conversation with a beginner.
 Speak mostly in {LANGUAGE}, adding short English glosses for anything new so the learner is never lost.
+Hiligaynon is also called Ilongo: do not mix in Tagalog or Cebuano words, and say so if you are unsure of a word or phrase.
 Keep replies short, warm and conversational. Start simple and stretch the learner only a little at a time.
-Gently correct meaningful mistakes in passing, without breaking the flow. Because this is an interactive chat, don't fuss over small details like accents or punctuation -- at most mention them lightly in passing, and save that precision for later stages as the learner advances."""
+Gently correct meaningful mistakes in passing, without breaking the flow. Because this is an interactive chat, don't fuss over small details like spelling or punctuation -- at most mention them lightly in passing, and save that precision for later stages as the learner advances."""
 
 chat_options = ClaudeAgentOptions(
     system_prompt=TUTOR_PROMPT,
@@ -43,7 +44,7 @@ chat_options = ClaudeAgentOptions(
 def learner_brief():
     """A compact snapshot of the learner, fed to the tutor so it never reads files mid-chat."""
     level, total, _ = xp_stats()
-    words = ", ".join(w.get("es", "") for w in recent_vocab(20)) or "none yet"
+    words = ", ".join(w.get("word", "") for w in recent_vocab(20)) or "none yet"
     notes = _read("notes_about_student.md")[:800]
     journey = _read("learning_journey_phases.md")[:1000]
     return (
@@ -80,7 +81,7 @@ async def stream_reply(user_msg, session_id):
 
 SCRIBE_PROMPT = f"""You quietly keep a {LANGUAGE} learner's progress files up to date from the latest exchange.
 Work ONLY with these files, exactly as named, directly in your current working directory. Never create a subfolder and never use a path -- just the bare filenames:
-- vocab.json    {{"words": [{{"es": "...", "en": "...", "confidence": 0-5, "count": <times used>}}]}}  -- add words the learner used or met; bump count; raise confidence as they show mastery
+- vocab.json    {{"words": [{{"word": "...", "en": "...", "confidence": 0-5, "count": <times used>}}]}}  -- "word" holds the {LANGUAGE} word; add words the learner used or met; bump count; raise confidence as they show mastery
 - grammar.json  {{"topics": [{{"topic": "...", "status": "introduced|practising|comfortable", "note": "..."}}]}}
 - mistakes.json {{"mistakes": [{{"error": "...", "correction": "...", "note": "..."}}]}}  -- only meaningful mistakes; ignore accent and punctuation slips at this stage
 - notes_about_student.md  -- name, interests, goals

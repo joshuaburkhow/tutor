@@ -34,15 +34,15 @@ def render_xp():
 def render_vocab():
     words = core.recent_vocab(10)
     if not words:
-        return '<div class="empty">No words yet -- say hola!</div>'
+        return '<div class="empty">No words yet -- say kumusta!</div>'
     rows = []
     for w in words:
-        es = html.escape(str(w.get("es") or w.get("word") or ""))
+        word = html.escape(str(w.get("word") or ""))
         en = html.escape(str(w.get("en") or w.get("translation") or ""))
         conf = int(w.get("confidence", 1) or 1)
         dots = "".join(f'<span class="dot {"on" if i < conf else ""}"></span>' for i in range(5))
         rows.append(
-            f'<div class="vocab-row"><div><span class="vocab-es">{es}</span>'
+            f'<div class="vocab-row"><div><span class="vocab-word">{word}</span>'
             f'<span class="vocab-en">{en}</span></div>'
             f'<div class="vocab-conf">{dots}</div></div>'
         )
@@ -106,7 +106,7 @@ def build_demo():
                 chat = gr.Chatbot(elem_id="chat", height=560, show_label=False,
                                   value=[{"role": "assistant", "content": GREETING}])
                 box = gr.Textbox(elem_id="msgbox", show_label=False, submit_btn=True,
-                                 placeholder="Type in Spanish or English, then Enter...")
+                                 placeholder=f"Type in {core.LANGUAGE} or English, then Enter...")
             with gr.Column(scale=2, min_width=300):
                 with gr.Group(elem_id="xp_card", elem_classes="card"):
                     gr.HTML('<div class="card-label">Progress</div>')

@@ -80,7 +80,7 @@ footer { display: none !important; }
 /* vocab */
 .vocab-row { display:flex; align-items:center; justify-content:space-between; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .vocab-row:last-child { border-bottom: 0; }
-.vocab-es { font-weight: 650; color: var(--ink); }
+.vocab-word { font-weight: 650; color: var(--ink); }
 .vocab-en { color: var(--muted); font-size: .85rem; margin-left: 8px; }
 .vocab-conf { display:flex; gap:3px; flex-shrink:0; }
 .dot { width:7px; height:7px; border-radius:50%; background:#dfe2e8; }
